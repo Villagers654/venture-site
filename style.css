@@ -73,11 +73,13 @@ section { padding: clamp(56px, min(9vw, calc(var(--vh) * 11)), 120px) 0; }
 .hero h1 { white-space: nowrap; font-size: var(--h1); letter-spacing: -.028em; }
 .hero h1 em { background: linear-gradient(90deg, #4d9bff, #2e8bff 45%, #7ab6ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .lede { margin-top: calc(var(--h1) * .32); font-size: clamp(17px, calc(var(--h1) * .29), 40px); color: var(--text2); max-width: min(calc(var(--h1) * 6.6), var(--col)); }
-.cta-row { margin-top: calc(var(--h1) * .45); display: flex; flex-wrap: wrap; gap: 14px; }
+.cta-row { margin-top: calc(var(--h1) * .45); display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px; }
+/* The Download button with the download counter centred under it. */
+.dl-col { display: flex; flex-direction: column; align-items: center; }
 .hero .btn.lg { height: clamp(48px, calc(var(--h1) * .68), 96px); padding: 0 clamp(18px, calc(var(--h1) * .34), 48px); font-size: clamp(16px, calc(var(--h1) * .22), 30px); }
 .hero .btn.lg svg { width: 1.15em; height: 1.15em; }
 /* Download counter under the buttons: every Venture release's app packages, refreshed from the GitHub API. */
-.dl-count { margin-top: calc(var(--h1) * .3); font-size: clamp(14px, calc(var(--h1) * .17), 22px); color: var(--text2); }
+.dl-count { margin-top: calc(var(--h1) * .22); font-size: clamp(14px, calc(var(--h1) * .17), 22px); color: var(--text2); }
 .dl-count b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
 /* 2129x1882 art: its width is capped so its height stays inside the hero. */
 .hero-art { position: absolute; top: 50%; left: calc(50% + 8px); width: min(var(--art-max), 58vw, calc(var(--hero-h) * 1.02)); height: auto; transform: translateY(-50%); pointer-events: none; }
@@ -249,6 +251,7 @@ sup small { font-size: .8em; }
   .footer nav a { white-space: nowrap; }
   .btn.lg { width: 100%; }
   .cta-row .btn.ghost { display: none; }
+  .dl-col { width: 100%; }
   .hero-art { margin-top: 36px; }
   /* Phones: each game is a block of horizontal bars scaled to that game, one labelled row per runtime, name on top. */
   .chart { gap: 40px; padding-top: 8px; }
