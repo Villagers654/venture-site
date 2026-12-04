@@ -44,6 +44,14 @@ jobs:
                 assets: [.assets[] | {name, size, url: .browser_download_url, digest}]
               } else {} end
             | . + {repo: env.VENTURE_REPO}' <<<"$releases" > release.json
+          # The download counter's starting number (app.js isPackage: app packages of every release, not checksums
+          # or layoutlib); the page then counts live from the API.
+          gh api --paginate "repos/${VENTURE_REPO}/releases?per_page=100" --jq '.[] | select(.draft | not) | .assets[]
+              | select(.name | ascii_downcase | (contains("layoutlib") | not)
+                  and any(endswith("setup.exe", ".zip", ".appimage", ".tar.gz", ".flatpak", ".deb", ".rpm", ".apk"); .))
+              | .download_count' 2>/dev/null \
+            | jq -s 'add // 0' > "$RUNNER_TEMP/downloads" || echo 0 > "$RUNNER_TEMP/downloads"
+          jq --argjson n "$(cat "$RUNNER_TEMP/downloads")" '. + {downloads: $n}' release.json > "$RUNNER_TEMP/r.json" && mv "$RUNNER_TEMP/r.json" release.json
           cat release.json
           printf '%s' "$releases" > "$RUNNER_TEMP/releases.json"
       - name: Latest alpha

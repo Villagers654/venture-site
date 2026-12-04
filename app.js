@@ -146,5 +146,42 @@
     document.querySelectorAll("[data-dl]").forEach((a) => (a.href = pick.url));
   }
 
-  fetch("release.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then(render);
+  // Download counter: the app packages of every published release (installer, zip, Linux packages, APK), not
+  // checksums or the layoutlib zips the launcher fetches itself. GitHub counts every download, not unique people.
+  // The build's number from release.json shows first; the page then asks the GitHub API itself and again every
+  // minute while visible. Unchanged answers come back 304 (the browser revalidates by ETag), which GitHub does not
+  // count against its 60-an-hour limit.
+  const PACKAGE = /(setup\.exe|\.zip|\.appimage|\.tar\.gz|\.flatpak|\.deb|\.rpm|\.apk)$/i;
+  const isPackage = (name) => PACKAGE.test(name) && !/layoutlib/i.test(name);
+  let shown = 0;
+  function showTotal(n) {
+    if (!(n > 0) || n === shown) return;
+    const el = document.querySelector("[data-dl-total]"), from = shown, t0 = performance.now();
+    const fmt = (v) => Math.round(v).toLocaleString("en-US");
+    shown = n; $("dl-count").hidden = false;
+    // Counts up from the last number (from 0 only when no number showed yet and motion is allowed).
+    if (!from || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = fmt(n); return; }
+    const step = (t) => { const k = Math.min(1, (t - t0) / 900); el.textContent = fmt(from + (n - from) * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  async function liveTotal(repo) {
+    let total = 0;
+    for (let page = 1; page <= 10; page++) {
+      const r = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100&page=${page}`, { cache: "no-cache" });
+      if (!r.ok) return 0;
+      const list = await r.json();
+      for (const rel of list) if (!rel.draft) for (const a of rel.assets || []) if (isPackage(a.name)) total += a.download_count || 0;
+      if (list.length < 100) return total;
+    }
+    return total;
+  }
+
+  fetch("release.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((rel) => {
+    render(rel);
+    showTotal(rel && rel.downloads);
+    const repo = (rel && rel.repo) || document.documentElement.dataset.repo;
+    const poll = () => { if (!document.hidden) liveTotal(repo).catch(() => 0).then(showTotal); };
+    poll(); setInterval(poll, 60000);
+    document.addEventListener("visibilitychange", poll);
+  });
 })();
