@@ -77,10 +77,8 @@ section { padding: clamp(56px, min(9vw, calc(var(--vh) * 11)), 120px) 0; }
 .hero .btn.lg { height: clamp(48px, calc(var(--h1) * .68), 96px); padding: 0 clamp(18px, calc(var(--h1) * .34), 48px); font-size: clamp(16px, calc(var(--h1) * .22), 30px); }
 .hero .btn.lg svg { width: 1.15em; height: 1.15em; }
 /* Download counter under the buttons: every Venture release's app packages, refreshed from the GitHub API. */
-.dl-count { margin-top: calc(var(--h1) * .3); display: flex; align-items: center; gap: .55em; font-size: clamp(14px, calc(var(--h1) * .17), 22px); color: var(--text2); }
+.dl-count { margin-top: calc(var(--h1) * .3); font-size: clamp(14px, calc(var(--h1) * .17), 22px); color: var(--text2); }
 .dl-count b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
-.dl-count i { width: .5em; height: .5em; border-radius: 50%; background: #3fcf6e; box-shadow: 0 0 0 0 rgba(63, 207, 110, .5); animation: dl-live 2.4s ease-out infinite; }
-@keyframes dl-live { 70% { box-shadow: 0 0 0 .45em rgba(63, 207, 110, 0); } 100% { box-shadow: 0 0 0 0 rgba(63, 207, 110, 0); } }
 /* 2129x1882 art: its width is capped so its height stays inside the hero. */
 .hero-art { position: absolute; top: 50%; left: calc(50% + 8px); width: min(var(--art-max), 58vw, calc(var(--hero-h) * 1.02)); height: auto; transform: translateY(-50%); pointer-events: none; }
 
