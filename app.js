@@ -122,29 +122,40 @@
 
   // Repository links: from release.json, else the Venture repo named on <html data-repo>.
   const repoUrl = (rel) => "https://github.com/" + ((rel && rel.repo) || document.documentElement.dataset.repo);
-  const platform = (name) => (/win/i.test(name) ? "Windows" : /linux/i.test(name) ? "Linux" : "");
 
-  // The visitor's desktop OS: Linux (not Android) gets the Linux build, everyone else Windows.
-  const ua = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.userAgent || "";
-  const os = /linux/i.test(ua) && !/android/i.test(navigator.userAgent || "") ? "Linux" : "Windows";
-  document.querySelector("[data-dl-label]").textContent = "Download for " + os;
+  // The visitor's platform: Android, Linux (x86-64 or Arm), else Windows. Chromium reports every Linux as
+  // x86_64 in its user agent and gives the real processor only through userAgentData; Firefox names it.
+  const uaText = navigator.userAgent || "";
+  const uaPlat = (navigator.userAgentData && navigator.userAgentData.platform) || uaText;
+  const LABEL = { windows: "Windows", "linux-x86_64": "Linux x64", "linux-aarch64": "Linux Arm", android: "Android" };
+  let target = /android/i.test(uaText) ? "android"
+    : /linux/i.test(uaPlat) ? (/aarch64|arm64|armv8/i.test(uaText) ? "linux-aarch64" : "linux-x86_64") : "windows";
+  let release = null;
+  const label = () => {
+    const p = release && release.platforms && release.platforms[target];
+    // A platform only an alpha has a package for (Linux Arm and Android before 0.3.0) says so.
+    document.querySelector("[data-dl-label]").textContent =
+      "Download for " + LABEL[target] + (p && p.prerelease && !(release && release.prerelease) ? " (alpha)" : "");
+  };
+  label();
 
-  // Windows buttons point at the newest release's installer (else its zip); Linux has several package
-  // formats, so its button opens the release page to choose one. No release: the releases page.
+  // Each platform's button downloads its package from release.json's platforms (Windows: the installer;
+  // Linux: the AppImage; Android: the APK). No package for it: that release's page, else the releases page.
   function render(rel) {
+    release = rel;
     const repo = repoUrl(rel);
     document.querySelectorAll("[data-repo]").forEach((a) => (a.href = repo));
     document.querySelectorAll("[data-releases], [data-dl]").forEach((a) => (a.href = repo + "/releases"));
     document.querySelectorAll("[data-issues]").forEach((a) => (a.href = repo + "/issues"));
-    if (os === "Linux") {
-      if (rel && rel.html_url) document.querySelectorAll("[data-dl]").forEach((a) => (a.href = rel.html_url));
-      return;
-    }
-    const assets = ((rel && rel.assets) || []).filter((a) => platform(a.name) === os);
-    const pick = assets.find((a) => /setup\.exe$/i.test(a.name)) || assets.find((a) => /\.zip$/i.test(a.name));
-    if (!pick) return;
-    document.querySelectorAll("[data-dl]").forEach((a) => (a.href = pick.url));
+    const pick = rel && rel.platforms && rel.platforms[target];
+    const href = pick ? pick.url : rel && rel.html_url;
+    if (href) document.querySelectorAll("[data-dl]").forEach((a) => (a.href = href));
+    label();
   }
+  if (target === "linux-x86_64" && navigator.userAgentData && navigator.userAgentData.getHighEntropyValues)
+    navigator.userAgentData.getHighEntropyValues(["architecture"]).then((v) => {
+      if (/arm/i.test(v.architecture || "")) { target = "linux-aarch64"; if (release) render(release); else label(); }
+    }).catch(() => {});
 
   // Download counter: the app packages of every published release (installer, zip, Linux packages, APK), not
   // checksums or the layoutlib zips the launcher fetches itself. GitHub counts every download, not unique people.

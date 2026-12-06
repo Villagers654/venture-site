@@ -35,7 +35,7 @@ jobs:
         # The newest published full release, else the newest pre-release; {"repo": ...} when there is
         # none or the repo is not readable, so the buttons fall back to the releases page.
         run: |
-          releases=$(gh api "repos/${VENTURE_REPO}/releases?per_page=20" 2>/dev/null) || releases='[]'
+          releases=$(gh api "repos/${VENTURE_REPO}/releases?per_page=100" 2>/dev/null) || releases='[]'
           jq '
             [.[] | select(.draft | not)] as $r
             | ([$r[] | select(.prerelease | not)] + $r)[0] // {}
@@ -44,6 +44,20 @@ jobs:
                 assets: [.assets[] | {name, size, url: .browser_download_url, digest}]
               } else {} end
             | . + {repo: env.VENTURE_REPO}' <<<"$releases" > release.json
+          # Each platform's download: the newest full release that has one, else the newest pre-release
+          # (0.2.x has no Linux Arm or Android packages). Linux takes the AppImage, else the tarball.
+          jq --slurpfile rel release.json '
+            [.[] | select(.draft | not)] as $r
+            | ([$r[] | select(.prerelease | not)] + [$r[] | select(.prerelease)]) as $ordered
+            | def first_asset($re): first($ordered[] as $x
+                | ($x.assets[] | select(.name | test($re; "i"))) as $a
+                | {name: $a.name, url: $a.browser_download_url, tag: $x.tag_name, prerelease: $x.prerelease, html_url: $x.html_url}) // null;
+            $rel[0] + {platforms: {
+              windows: (first_asset("^Venture-windows64-setup\\.exe$") // first_asset("^Venture-windows64\\.zip$")),
+              "linux-x86_64": (first_asset("^Venture-.*-linux-x86_64\\.AppImage$") // first_asset("^Venture-.*-linux-x86_64\\.tar\\.gz$")),
+              "linux-aarch64": (first_asset("^Venture-.*-linux-aarch64\\.AppImage$") // first_asset("^Venture-.*-linux-aarch64\\.tar\\.gz$")),
+              android: first_asset("^venture-.*-android-arm64\\.apk$")
+            }}' <<<"$releases" > "$RUNNER_TEMP/p.json" && mv "$RUNNER_TEMP/p.json" release.json
           # The download counter's starting number (app.js isPackage: app packages of every release, not checksums
           # or layoutlib); the page then counts live from the API.
           gh api --paginate "repos/${VENTURE_REPO}/releases?per_page=100" --jq '.[] | select(.draft | not) | .assets[]
