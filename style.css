@@ -36,7 +36,7 @@ section { padding: clamp(56px, min(9vw, calc(var(--vh) * 11)), 120px) 0; }
 .band > .wrap { padding-top: 0; }
 
 /* Buttons */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; font-weight: 600; white-space: nowrap; transition: transform .15s, box-shadow .15s, background .15s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s; }
 .btn svg { flex: none; width: 22px; height: 22px; }
 .btn > span { text-box: trim-both cap alphabetic; }
 .btn.sm { height: 38px; padding: 0 18px; font-size: 15px; }
