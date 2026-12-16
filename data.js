@@ -32,7 +32,7 @@ window.VENTURE_DATA = {
     ["Resident Evil 4", "re4", 495, ["†", 0, 1, 0]], ["Cooking Simulator VR", "cooking", 564, [0, 1, 0, 0]],
     ["Beat Saber", "beatsaber", 784], ["Moss", "moss", 601], ["Moss: Book II", "moss2", 671],
     ["Vader Immortal I", "vader", 792], ["Vader Immortal II", "vader2", 548], ["Vader Immortal III", "vader3", 436],
-    ["TWD: Saints & Sinners", "twd", 537], ["Job Simulator", "jobsim", 702], ["Elixir", "elixir", 132],
+    ["TWD: Saints & Sinners", "twd", 537], ["Job Simulator", "jobsim", 702], ["Elixir", "elixir", 470],
     ["First Contact", "firstcontact", 358], ["Bait!", "bait", 517, [0, 0, 1, 0]], ["Cactus Cowboy", "cactus", 585],
     ["V-Speedway", "vspeedway", 603], ["Epic Roller Coasters", "epic", 544],
     ["The Climb 2", "climb2", 1066, [0, 0, 0, 1]], ["Iron Man VR", "ironman", 281, [1, 0, 0, 1]],
