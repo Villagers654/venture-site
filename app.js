@@ -2,7 +2,7 @@
 // (written by the Pages workflow from the GitHub Releases API).
 (() => {
   const ALL = window.VENTURE_DATA;
-  // Windows or Linux: the platform switch picks which head-to-head and grid numbers show.
+  // Only the compatibility grid switches platforms. FPS charts use Windows.
   const PLAT = {
     // ran: competitor j reached gameplay; tried: it was attempted (counts toward that runtime's total).
     // list: the grid's games; testing: not yet validated on this platform (shown muted, left out of the totals).
@@ -45,12 +45,13 @@
   addEventListener("resize", fitTitle);
   document.fonts.ready.then(fitTitle);
   function chart() {
+    const D = PLAT.windows;
     $("legend").innerHTML = D.runtimes.map((r, i) => `<span><i class="${i ? "c" + i : "v"}"></i>${esc(r)}</span>`).join("");
-    $("hw").textContent = $("hw-games").textContent = D.hw || hwDefault;
+    $("hw").textContent = hwDefault;
     const k = metric === "low" ? 1 : 0;
     const max = Math.max(...D.h2h.flatMap((g) => g.v.filter(ran).map((x) => x[k])));
-    // One order for both metrics (by average fps) so games stay put when toggling.
-    const games = [...D.h2h].sort((a, b) => a.v[0][0] - b.v[0][0]);
+    // Sort by Venture’s result for the selected metric.
+    const games = [...D.h2h].sort((a, b) => a.v[0][k] - b.v[0][k]);
     // Always one row; past 30 bars (5 games of 5 runtimes) the bars, gaps and labels tighten.
     $("chart").style.setProperty("--n", games.length);
     $("chart").classList.toggle("dense", games.length * D.runtimes.length > 30);
@@ -76,6 +77,7 @@
 
   // Compatibility totals and grid.
   function games() {
+    $("hw-games").textContent = D.hw || hwDefault;
     const G = D.list.filter((g) => !D.testing(g)), comp = D.runtimes.slice(1).map((r, j) => j);
     const total = [G.length, ...comp.map((j) => G.filter((g) => D.ran(g, j)).length)];
     const tried = [G.length, ...comp.map((j) => G.filter((g) => D.tried(g, j)).length)];
@@ -87,7 +89,7 @@
     $("only").hidden = !only; $("only-n").textContent = only;
     $("grid").innerHTML = D.list.map((g) => {
       const fps = D.fps(g), test = D.testing(g), img = g[1];
-      return `<figure class="tile${test ? " testing" : ""}"><img src="assets/games/${img}.jpg" alt="" loading="lazy" width="640" height="360">
+      return `<figure class="tile${test ? " testing" : ""}"><img src="assets/games/${img}.${img==="h3vr2"?"webp":"jpg"}" alt="" loading="lazy" width="640" height="360">
       <figcaption><span>${esc(g[0])}</span><b>${test ? "Testing" : fps == null ? "Runs" : fps + "<small>fps</small>"}</b></figcaption></figure>`;
     }).join("");
     fitGrid();
@@ -108,7 +110,7 @@
   addEventListener("resize", fitGrid);
   document.querySelectorAll("[data-platform]").forEach((btn) => btn.addEventListener("click", () => {
     document.querySelectorAll("[data-platform]").forEach((b) => b.setAttribute("aria-selected", b.dataset.platform === btn.dataset.platform));
-    D = PLAT[btn.dataset.platform]; chart(); games();
+    D = PLAT[btn.dataset.platform]; games();
     // The Linux machine is much slower: say so the first time a visit switches to Linux.
     const note = $("linux-note");
     if (D === PLAT.linux && !note.dataset.seen && note.showModal) { note.dataset.seen = "1"; note.showModal(); }
