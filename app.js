@@ -1,29 +1,12 @@
 // Renders the charts and game grid from data.js, and the download section from release.json
 // (written by the Pages workflow from the GitHub Releases API).
 (() => {
-  const ALL = window.VENTURE_DATA;
-  // Only the compatibility grid switches platforms. FPS charts use Windows.
-  const PLAT = {
-    // ran: competitor j reached gameplay; tried: it was attempted (counts toward that runtime's total).
-    // list: the grid's games; testing: not yet validated on this platform (shown muted, left out of the totals).
-    windows: { runtimes: ALL.runtimes, h2h: ALL.h2h, hw: null, fps: (g) => g[2], list: ALL.games, testing: () => false,
-      ran: (g, j) => g[3] && g[3][j], tried: (g, j) => !g[3] || g[3][j] !== null },
-    linux: { runtimes: ALL.linux.runtimes, h2h: ALL.linux.h2h, hw: ALL.linux.hw,
-      testing: (g) => ALL.linux.testing.includes(g[1]),
-      list: [...ALL.games, ...ALL.linux.extra].sort((a, b) => ALL.linux.testing.includes(a[1]) - ALL.linux.testing.includes(b[1])),
-      fps: (g) => (ALL.linux.games[g[1]] || [null])[0], ran: (g, j) => j === 0 && (ALL.linux.games[g[1]] || [])[1],
-      tried: () => true },  // Refract Waydroid was attempted on every Linux title
-  };
-  // Grid order (data.js "order"); on Linux the games still being tested go last.
-  const rank = (g) => ALL.order.indexOf(g[1]);
-  PLAT.windows.list = [...PLAT.windows.list].sort((a, b) => rank(a) - rank(b));
-  PLAT.linux.list = [...PLAT.linux.list].sort((a, b) => PLAT.linux.testing(a) - PLAT.linux.testing(b) || rank(a) - rank(b));
-  let D = PLAT.windows, metric = "fps";
+  const D = window.VENTURE_DATA;
+  let metric = "fps";
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const marks = (m) => (m ? `<sup>${[...m].map((c) => (c === "*" ? esc(c) : `<small>${esc(c)}</small>`)).join("")}</sup>` : "");
 
-  const hwDefault = $("hw").textContent;
   // A cell is [fps, low, marks] or null (did not run).
   const ran = (x) => Array.isArray(x);
   const best = (g, k) => Math.max(...g.v.slice(1).filter(ran).map((x) => x[k]));
@@ -45,9 +28,7 @@
   addEventListener("resize", fitTitle);
   document.fonts.ready.then(fitTitle);
   function chart() {
-    const D = PLAT.windows;
     $("legend").innerHTML = D.runtimes.map((r, i) => `<span><i class="${i ? "c" + i : "v"}"></i>${esc(r)}</span>`).join("");
-    $("hw").textContent = hwDefault;
     const k = metric === "low" ? 1 : 0;
     const max = Math.max(...D.h2h.flatMap((g) => g.v.filter(ran).map((x) => x[k])));
     // Sort by Venture’s result for the selected metric.
@@ -64,7 +45,7 @@
         : `<div class="col dnf" title="${esc(D.runtimes[i])}: did not run"><b>DNF</b></div>`}</div>`).join("");
       return `<div class="group"><div class="cols">${cols}</div><div class="gname">${esc(g.short)}<span>${b > 0 ? ratio.toFixed(1) + "× faster" : "Only on Venture"}</span></div></div>`;
     }).join("");
-    // Footnotes: only the marks this platform's chart uses.
+    // Footnotes: only the marks the chart uses.
     const used = D.h2h.flatMap((g) => g.v).filter(ran).map((x) => x[2] || "").join("");
     $("marks").innerHTML = Object.entries(MARKS).filter(([m]) => used.includes(m)).map(([m, t]) => `<b>${m}</b> ${t}`).join(" · ");
     $("metric-sub").textContent = SUB[metric];
@@ -77,20 +58,22 @@
 
   // Compatibility totals and grid.
   function games() {
-    $("hw-games").textContent = D.hw || hwDefault;
-    const G = D.list.filter((g) => !D.testing(g)), comp = D.runtimes.slice(1).map((r, j) => j);
-    const total = [G.length, ...comp.map((j) => G.filter((g) => D.ran(g, j)).length)];
-    const tried = [G.length, ...comp.map((j) => G.filter((g) => D.tried(g, j)).length)];
+    const rank = (g) => D.order.indexOf(g[1]);
+    const G = [...D.games].sort((a, b) => rank(a) - rank(b));
+    const comp = D.runtimes.slice(1).map((r, j) => j);
+    const reachedGameplay = (g, j) => g[3] && g[3][j];
+    const attempted = (g, j) => !g[3] || g[3][j] !== null;
+    const total = [G.length, ...comp.map((j) => G.filter((g) => reachedGameplay(g, j)).length)];
+    const tried = [G.length, ...comp.map((j) => G.filter((g) => attempted(g, j)).length)];
     $("totals").innerHTML = D.runtimes.map((r, i) => {
       return `<div class="t${i ? "" : " v"}"><span>${esc(r)}</span><div class="tb"><i style="width:${(total[i] / tried[i]) * 100}%"></i></div><b>${total[i]} / ${tried[i]}</b></div>`;
     }).join("");
     // Games no competitor ran (at least one attempted it).
-    const only = G.filter((g) => comp.some((j) => D.tried(g, j)) && !comp.some((j) => D.ran(g, j))).length;
+    const only = G.filter((g) => comp.some((j) => attempted(g, j)) && !comp.some((j) => reachedGameplay(g, j))).length;
     $("only").hidden = !only; $("only-n").textContent = only;
-    $("grid").innerHTML = D.list.map((g) => {
-      const fps = D.fps(g), test = D.testing(g), img = g[1];
-      return `<figure class="tile${test ? " testing" : ""}"><img src="assets/games/${img}.${img==="h3vr2"?"webp":"jpg"}" alt="" loading="lazy" width="640" height="360">
-      <figcaption><span>${esc(g[0])}</span><b>${test ? "Testing" : fps == null ? "Runs" : fps + "<small>fps</small>"}</b></figcaption></figure>`;
+    $("grid").innerHTML = G.map(([name, img, fps]) => {
+      return `<figure class="tile"><img src="assets/games/${img}.${img==="h3vr2"?"webp":"jpg"}" alt="" loading="lazy" width="640" height="360">
+      <figcaption><span>${esc(name)}</span><b>${fps == null ? "Runs" : fps + "<small>fps</small>"}</b></figcaption></figure>`;
     }).join("");
     fitGrid();
   }
@@ -108,18 +91,6 @@
     grid.style.setProperty("--cols", cols);
   }
   addEventListener("resize", fitGrid);
-  document.querySelectorAll("[data-platform]").forEach((btn) => btn.addEventListener("click", () => {
-    document.querySelectorAll("[data-platform]").forEach((b) => b.setAttribute("aria-selected", b.dataset.platform === btn.dataset.platform));
-    D = PLAT[btn.dataset.platform]; games();
-    // The Linux machine is much slower: say so the first time a visit switches to Linux.
-    const note = $("linux-note");
-    if (D === PLAT.linux && !note.dataset.seen && note.showModal) { note.dataset.seen = "1"; note.showModal(); }
-  }));
-  // A click outside the box (on the backdrop) closes it too.
-  $("linux-note").addEventListener("click", (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.currentTarget.close();
-  });
   chart(); games();
 
   // Repository links: from release.json, else the Venture repo named on <html data-repo>.

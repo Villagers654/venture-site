@@ -149,22 +149,11 @@ sup small { font-size: .8em; }
 .grid { --tile-min: 200px; margin-top: 44px; display: grid; grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); gap: 26px 22px; }
 .tile img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; box-shadow: 0 14px 34px rgba(0,0,0,.45); outline: 1px solid var(--stroke); outline-offset: -1px; transition: transform .2s; }
 .tile:hover img { transform: translateY(-3px); }
-.tile.testing img { filter: grayscale(1); opacity: .45; }
-.tile.testing b { color: var(--text3); font-weight: 600; }
 .tile figcaption { margin-top: 12px; }
 .tile span { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile b { color: var(--accent-text); font-size: 16px; }
 .tile small { margin-left: 5px; font-size: 12px; color: var(--text3); font-weight: 600; }
 
-/* Linux results note: shown the first time a visit switches to Linux. */
-.modal { margin: auto; width: min(340px, calc(100% - 32px)); padding: 24px 24px 20px; border: 1px solid var(--stroke); border-radius: 20px; background: var(--surface); color: var(--text); text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
-.modal::backdrop { background: rgba(10,11,13,.55); }
-.modal[open] { animation: modal-in .18s ease-out; }
-@keyframes modal-in { from { opacity: 0; transform: translateY(6px) scale(.98); } }
-.modal h3 { font-size: 17px; font-weight: 600; line-height: 1.3; }
-.modal p { margin-top: 6px; color: var(--text2); font-size: 14px; line-height: 1.45; }
-.modal form { margin-top: 18px; }
-.modal .btn { width: 100%; }
 
 /* Why sections: compact, directly under the chart they explain. */
 .why { padding-top: clamp(48px, min(6vw, calc(var(--vh) * 8)), 88px); }
@@ -282,7 +271,6 @@ sup small { font-size: .8em; }
 
 .policy a:hover,.footer nav a:hover{text-decoration:underline;text-underline-offset:4px}
 .footer nav{flex-wrap:wrap;gap:10px 20px}.footer nav a{white-space:nowrap}
-.grid-choice{display:flex;margin-top:32px}.grid-choice+.grid{margin-top:22px}
 .policy{max-width:1210px;padding-block:clamp(44px,6vw,88px) 90px}
 .policy a{color:#72b0ff}.policy .back{font-weight:600;font-size:15px;color:var(--text2);display:inline-flex;align-items:center;gap:9px}
 .policy h1{font-size:clamp(43px,5.5vw,78px);line-height:1.06;margin:24px 0 22px;letter-spacing:-.035em}

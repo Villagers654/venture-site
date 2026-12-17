@@ -39,29 +39,4 @@ window.VENTURE_DATA = {
     ["Deadpool VR", "deadpool", 338, [1, 0, 1, 0]], ["H3VR2", "h3vr2", 504, [null, null, null, null]],
     ["Puzzling Places", "puzzling", 653, [0, 1, 0, 0]],
   ],
-  // Linux: the 2026-10-23/24 Linux head-to-head, Venture vs Refract 1.0.2 in Waydroid, mean of 2 runs each, plus the
-  // 2026-10-24 Venture-only numbers pass (same method, one run each) for the titles Refract did not reach.
-  // 1% low here is 1000 / p99 frame time. Every game above runs on Venture Linux except those in "testing" (not yet
-  // validated there, left out of the totals). "extra": Linux-only games for now. "games": Venture fps where measured
-  // (null or unlisted: "Runs"), then whether Refract reached gameplay. Refract was attempted on every Linux title.
-  linux: {
-    hw: "Ryzen 9 7940HS · Radeon RX 7700S · 2000×2040 per eye (Climb 2, Iron Man, Deadpool, HITMAN up to 2800×2856)",
-    runtimes: ["Venture", "Refract Waydroid"],
-    h2h: [
-      { name: "North Star", short: "North Star", img: "northstar", v: [[143, 98], [55, 18]] },
-      { name: "Asgard's Wrath 2", short: "Asgard's Wrath 2", img: "aw2", v: [[211, 148], [42, 15]] },
-      { name: "Cooking Simulator VR", short: "Cooking Sim", img: "cooking", v: [[302, 207], [45, 39]] },
-      { name: "Job Simulator", short: "Job Simulator", img: "jobsim", v: [[180, 175], [29, 27]] },
-      { name: "Bait!", short: "Bait!", img: "bait", v: [[70, 68], [26, 22, "*"]] },
-      { name: "Puzzling Places", short: "Puzzling Places", img: "puzzling", v: [[205, 180], [40, 17]] },
-      { name: "Assassin's Creed Nexus", short: "AC Nexus", img: "acnexus", v: [[199, 145], [71, 29]] },
-    ],
-    games: { northstar: [143, 1], aw2: [211, 1], cooking: [302, 1], jobsim: [180, 1], bait: [70, 1], puzzling: [205, 1],
-      acnexus: [199, 1], batman: [184, 0], re4: [315, 0], beatsaber: [173, 0], vader: [518, 0], vader2: [332, 0],
-      vader3: [260, 0], twd: [410, 0], moss: [131, 0], moss2: [215, 0], firstcontact: [285, 0], elixir: [181, 0],
-      epic: [247, 0], cactus: [144, 0], vspeedway: [91, 0], climb2: [174, 0], ironman: [172, 0], deadpool: [138, 0],
-      },
-    extra: [],
-    testing: ["h3vr2"],
-  },
 };
